@@ -31,7 +31,7 @@ FROM python:3.12-slim-bookworm AS runtime
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PATH="/opt/venv/bin:$PATH" \
-    PORT=8000
+    PORT=10000
 
 # The only system libraries the wheels need. --no-install-recommends and the
 # apt list cleanup keep this layer small.
@@ -61,17 +61,12 @@ RUN mkdir -p instance static/uploads static/results \
 
 USER skyguard
 
-EXPOSE 8000
+EXPOSE 10000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"
+  CMD python -c "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:' + os.environ.get('PORT', '10000') + '/health', timeout=3)"
 
 # One worker is required: the live feed keeps its frame buffer in memory.
 # Threads keep the MJPEG stream and normal requests responsive.
-CMD ["gunicorn", "app:app", \
-     "--bind", "0.0.0.0:8000", \
-     "--workers", "1", \
-     "--threads", "8", \
-     "--timeout", "120", \
-     "--access-logfile", "-", \
-     "--error-logfile", "-"]
+# Render sets PORT (10000 by default); local Compose uses the same default.
+CMD ["sh", "-c", "exec gunicorn app:app --bind 0.0.0.0:${PORT:-10000} --workers 1 --threads 8 --timeout 120 --access-logfile - --error-logfile -"]

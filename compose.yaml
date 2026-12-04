@@ -7,8 +7,8 @@ services:
       dockerfile: Dockerfile
     image: skyguard:local
     ports:
-      # host:container - the app listens on 8000 inside the image.
-      - "5000:8000"
+      # host:container - the app listens on 10000 inside the image.
+      - "5000:10000"
     environment:
       SECRET_KEY: ${SECRET_KEY:-dev-only-change-me}
       ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}

@@ -226,7 +226,8 @@ docker compose down -v        # stop and delete the SQLite/uploads volumes
 
 Notes:
 
-- The container listens on **8000**; Compose maps it to host port **5000**.
+- The container listens on **10000** (Render's default `PORT`); Compose maps it
+  to host port **5000**.
 - SQLite, uploads, results and the ML model live in named volumes, so they
   survive `docker compose down` and rebuilds.
 - Keep **one Gunicorn worker** (configured in the Dockerfile) because the live
@@ -251,23 +252,33 @@ variables so the seeded account does not keep the demo password.
 
 ## Deploy on Render
 
-The repo ships with `render.yaml` (Blueprint) and a `Procfile`, so no custom
-commands are needed.
+The repo ships with `render.yaml` (Blueprint) configured to build the
+**Dockerfile** on Render, plus a `Procfile` for the native Python runtime.
 
 1. Push the project to GitHub.
 2. In the Render dashboard choose **New + → Blueprint** and connect the repo.
 3. Apply the blueprint. When prompted, enter a strong **ADMIN_PASSWORD**
    (the username defaults to `admin`).
-4. Wait for the build. OpenCV/scikit-learn wheels can take a few minutes.
+4. Render builds the Docker image and starts it. The first build can take a few
+   minutes while OpenCV/scikit-learn wheels are installed.
 5. Open the generated service URL.
 
-Render start command:
+The container command is:
 
 ```text
 gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 8 --timeout 120
 ```
 
-`/health` is used as the Render health check.
+Render sets `PORT` (default `10000`), and the Dockerfile binds to it. `/health`
+is used as the Render health check.
+
+Prefer Render's native Python runtime instead of Docker? Change `runtime:
+docker` back to `runtime: python` in `render.yaml` and restore:
+
+```yaml
+buildCommand: pip install --upgrade pip && pip install -r requirements.txt
+startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 8 --timeout 120
+```
 
 ### Render caveats
 

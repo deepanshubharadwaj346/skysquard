@@ -193,6 +193,46 @@ If the packages are already installed globally, this is all you need:
 python app.py
 ```
 
+### Run with Docker
+
+The image is a two-stage build: dependencies are installed in a builder stage
+and only the virtualenv plus the runtime files are copied into the final
+image. No compilers, pip cache or local data end up in the image.
+
+1. Create your environment file:
+
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
+   Edit `.env` and set a strong `SECRET_KEY` and `ADMIN_PASSWORD`.
+
+2. Build and start:
+
+   ```bash
+   docker compose up --build -d
+   ```
+
+3. Open **http://127.0.0.1:5000** and sign in with the credentials from `.env`
+   (defaults are `admin` / `admin123` if you did not change them).
+
+Useful commands:
+
+```bash
+docker compose logs -f        # follow logs
+docker compose down           # stop (data volumes are kept)
+docker compose down -v        # stop and delete the SQLite/uploads volumes
+```
+
+Notes:
+
+- The container listens on **8000**; Compose maps it to host port **5000**.
+- SQLite, uploads, results and the ML model live in named volumes, so they
+  survive `docker compose down` and rebuilds.
+- Keep **one Gunicorn worker** (configured in the Dockerfile) because the live
+  feed uses an in-memory buffer.
+- The `.env` file is gitignored; only `.env.example` is committed.
+
 ### Demo account
 
 A demo operator is created automatically on first run:

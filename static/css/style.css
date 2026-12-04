@@ -309,6 +309,8 @@ p:last-child { margin-bottom: 0; }
 
 input[type="number"],
 input[type="text"],
+input[type="password"],
+input[type="email"],
 select {
   width: 100%;
   padding: 11px 13px;
@@ -323,9 +325,22 @@ select {
 }
 input[type="number"]:focus,
 input[type="text"]:focus,
+input[type="password"]:focus,
+input[type="email"]:focus,
 select:focus {
   border-color: rgba(255, 122, 26, 0.6);
   box-shadow: 0 0 0 3px rgba(255, 122, 26, 0.14);
+}
+
+/* Keep browser autofill from turning the dark fields white/yellow. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--text);
+  -webkit-box-shadow: 0 0 0 1000px #0a111b inset;
+  box-shadow: 0 0 0 1000px #0a111b inset;
+  transition: background-color 9999s ease-out 0s;
+  caret-color: var(--text);
 }
 
 select {
